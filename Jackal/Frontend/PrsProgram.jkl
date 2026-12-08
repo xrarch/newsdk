@@ -320,6 +320,7 @@ FN PrsFieldSequence (
     // the resulting final offset and type.
 
     idtoken : LexToken
+    errtoken : LexToken
 
     IF NOT LexMatchToken (
         &idtoken, // token
@@ -384,6 +385,44 @@ FN PrsFieldSequence (
         finaloffset += symbol^.Value
 
         type = symbol^.SemanticType
+
+        WHILE LexMatchToken (
+            NULLPTR, // token
+            TOKEN_OPER, // type
+            TOKEN_LBRACKET, // subtype
+        ) DO
+
+            type = PrsUnwrapType (
+                type, // type
+                &idtoken, // errtoken
+                "Illegal use of undeclared destination type\n", // errstring
+            )
+
+            IF type^.Subtype != TYPE_ARRAY THEN
+                LexError ( &idtoken, "Expected an array type\n" )
+            END
+
+            atomnode := PrsExpression ( 0 )
+
+            // Collect the right bracket.
+
+            IF NOT LexMatchToken (
+                &errtoken, // token
+                TOKEN_RBRACKET, // type
+                0, // subtype
+            ) THEN
+                LexError ( &errtoken, "Expected a right bracket.\n" )
+            END
+
+            IF atomnode^.Type != AST_CONSTANT THEN
+                LexError ( &atomnode^.Token, "Expected a constant index.\n" )
+            END
+
+            finaloffset += type^.Body.Array.ElementSize *
+                atomnode^.Body.Constant.Value
+
+            type = type^.Body.Array.Base
+        END
 
         IF NOT LexMatchToken (
             &idtoken, // token
