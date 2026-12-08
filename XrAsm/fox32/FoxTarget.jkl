@@ -601,13 +601,14 @@ FN FoxParseOperand (
         IF bitness == FOX_BITS_32 THEN
             operand^.RelocationType = XLO_RELOC_PTR
 
-            IF FoxRelativity[subtype] == FOX_IS_RELATIVE THEN
-                operand^.RelocationType = XLO_RELOC_NONE
-                operand^.Relative = TRUE
-
-            ELSEIF FoxRelativity[subtype] == FOX_IS_JMP THEN
+            IF FoxRelativity[subtype] == FOX_IS_JMP THEN
                 operand^.RelocationType = XLO_RELOC_FOX32_CALL
             END
+        END
+
+        IF FoxRelativity[subtype] == FOX_IS_RELATIVE THEN
+            operand^.RelocationType = XLO_RELOC_NONE
+            operand^.Relative = TRUE
         END
     END
 
